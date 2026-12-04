@@ -1,5 +1,13 @@
-# Vue 3 + Vite
+# Автопарк организации (Вариант 4)
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+## ПР 2: Клиентская часть
+1. Установка зависимостей: `npm install`
+2. Запуск проекта: `npm run dev`
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+### Что реализовано:
+- 6+ переиспользуемых компонентов (AppHeader, AppFooter, BaseButton, FilterInput, VehicleCard, PaginationBar).
+- Маршрутизация (Vue Router) для 8 экранов (включая 404).
+- Слой данных вынесен в `src/api/vehicles.js` (15 тестовых записей).
+- Реализован список автомобилей с фильтрацией и пагинацией.
+- Форма добавления с валидацией (ошибка выводится под полем).
+- Адаптивная верстка (от 360px).
