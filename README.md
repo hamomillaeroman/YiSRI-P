@@ -39,46 +39,6 @@
 - **Диаграммы:** Chart.js + `vue-chartjs`
 
 ---
-
-## Структура репозитория
-
-```text
-YiSRI-P/
-├── backend/                     # Серверная часть (FastAPI)
-│   ├── alembic/                 # Миграции базы данных
-│   │   ├── env.py
-│   │   └── versions/
-│   ├── templates/
-│   │   └── waybill.docx         # Шаблон путевого листа (docxtpl)
-│   ├── add_trip_date.py         # Скрипт добавления и заполнения дат рейсов
-│   ├── alembic.ini
-│   ├── database.py              # Подключение к БД (SessionLocal, engine)
-│   ├── documents.py             # Эндпоинты генерации документов
-│   ├── main.py                  # Точка входа, роуты, аналитика
-│   ├── models.py                # Модели SQLAlchemy
-│   ├── requirements.txt         # Зависимости Python
-│   ├── schemas.py               # Pydantic-схемы
-│   ├── seed.py                  # Начальное наполнение
-│   └── seed_trips.py            # Начальное наполнение рейсов
-│
-├── avtopark/                    # Клиентская часть (Vue 3)
-│   ├── public/
-│   ├── src/
-│   │   ├── api/                 # Слой данных (vehicles.js)
-│   │   ├── components/          # Повторно используемые компоненты
-│   │   ├── router/index.js      # Маршрутизация
-│   │   ├── views/               # Экраны приложения
-│   │   ├── App.vue
-│   │   ├── main.js
-│   │   └── style.css
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-│
-├── .gitignore
-└── README.md
-
-
 Требования для запуска
 Python 3.11 или выше
 
@@ -251,3 +211,43 @@ text
 git add README.md
 git commit -m "docs: add root README for PR 1-4"
 git push origin main
+
+## Структура репозитория
+
+```text
+YiSRI-P/
+├── backend/                     # Серверная часть (FastAPI)
+│   ├── alembic/                 # Миграции базы данных
+│   │   ├── env.py
+│   │   └── versions/
+│   ├── templates/
+│   │   └── waybill.docx         # Шаблон путевого листа (docxtpl)
+│   ├── add_trip_date.py         # Скрипт добавления и заполнения дат рейсов
+│   ├── alembic.ini
+│   ├── database.py              # Подключение к БД (SessionLocal, engine)
+│   ├── documents.py             # Эндпоинты генерации документов
+│   ├── main.py                  # Точка входа, роуты, аналитика
+│   ├── models.py                # Модели SQLAlchemy
+│   ├── requirements.txt         # Зависимости Python
+│   ├── schemas.py               # Pydantic-схемы
+│   ├── seed.py                  # Начальное наполнение
+│   └── seed_trips.py            # Начальное наполнение рейсов
+│
+├── avtopark/                    # Клиентская часть (Vue 3)
+│   ├── public/
+│   ├── src/
+│   │   ├── api/                 # Слой данных (vehicles.js)
+│   │   ├── components/          # Повторно используемые компоненты
+│   │   ├── router/index.js      # Маршрутизация
+│   │   ├── views/               # Экраны приложения
+│   │   ├── App.vue
+│   │   ├── main.js
+│   │   └── style.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── .gitignore
+└── README.md
+
+
