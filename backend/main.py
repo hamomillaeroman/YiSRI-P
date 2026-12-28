@@ -154,3 +154,19 @@ def get_analytics_summary(
     }
 from documents import router as documents_router
 app.include_router(documents_router)
+
+@app.get("/api/trips")
+def get_trips(db: Session = Depends(get_db)):
+    trips = db.query(models.Trip).order_by(models.Trip.id.desc()).all()
+    return [
+        {
+            "id": t.id,
+            "vehicle_id": t.vehicle_id,
+            "driver_id": t.driver_id,
+            "route": t.route,
+            "mileage": t.mileage,
+            "fuel_consumed": t.fuel_consumed,
+            "trip_date": t.trip_date.isoformat() if getattr(t, "trip_date", None) else None,
+        }
+        for t in trips
+    ]
