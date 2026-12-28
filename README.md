@@ -97,7 +97,6 @@ cd YiSRI-P
 Рекомендуется выносить строку подключения в переменную окружения DATABASE_URL.
 
 3. Запуск бэкенда
-powershell
 cd backend
 
 # Создать и активировать виртуальное окружение
@@ -119,6 +118,7 @@ python seed_trips.py
 
 # Запустить сервер
 uvicorn main:app --reload
+
 Swagger UI: http://localhost:8000/docs
 
 OpenAPI JSON: http://localhost:8000/openapi.json
@@ -126,7 +126,6 @@ OpenAPI JSON: http://localhost:8000/openapi.json
 4. Запуск фронтенда
 Откройте второй терминал:
 
-powershell
 cd avtopark
 
 # Установить зависимости
