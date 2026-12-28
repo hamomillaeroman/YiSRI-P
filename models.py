@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, DateTime, ForeignKey, Float
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date
 from sqlalchemy.orm import relationship
 from database import Base
 class User(Base):
@@ -33,6 +33,7 @@ class Trip(Base):
     # Добавляем новые поля:
     mileage = Column(Integer, default=0) 
     fuel_consumed = Column(Float, default=0.0)
+    trip_date = Column(Date, nullable=True)
     
     vehicle = relationship("Vehicle", back_populates="trips")
     driver = relationship("Driver", back_populates="trips")

@@ -49,19 +49,108 @@ def create_vehicle(vehicle: schemas.VehicleCreate, db: Session = Depends(get_db)
     db.refresh(db_vehicle)
     return db_vehicle
 
+from datetime import date as date_type
+from fastapi import Query
 from sqlalchemy import func
 
 @app.get("/api/analytics/summary")
-def get_analytics(db: Session = Depends(get_db)):
-    # 1. Суммарный пробег (сумма всех mileage в рейсах)
-    total_mileage = db.query(func.sum(models.Trip.mileage)).scalar() or 0
-    # 2. Суммарный расход топлива
-    total_fuel = db.query(func.sum(models.Trip.fuel_consumed)).scalar() or 0.0
-    # 3. Количество автомобилей в базе
-    total_vehicles = db.query(models.Vehicle).count()
+def get_analytics_summary(
+    date_from: date_type = Query(...),
+    date_to: date_type = Query(...),
+    vehicle_id: int | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    # 1. Показатели
+    stmt = (
+        db.query(
+            func.coalesce(func.sum(models.Trip.mileage), 0),
+            func.coalesce(func.sum(models.Trip.fuel_consumed), 0),
+        )
+        .filter(models.Trip.trip_date >= date_from)
+        .filter(models.Trip.trip_date <= date_to)
+    )
+    if vehicle_id is not None:
+        stmt = stmt.filter(models.Trip.vehicle_id == vehicle_id)
+
+    total_mileage, total_fuel = stmt.one()
+    total_mileage = float(total_mileage or 0)
+    total_fuel = float(total_fuel or 0)
+    avg_100 = round(total_fuel / total_mileage * 100, 2) if total_mileage > 0 else 0.0
+
+    # Просроченные / незавершённые ТО за период
+    overdue_q = db.query(func.count(models.Maintenance.id)).filter(
+        models.Maintenance.planned_date >= date_from,
+        models.Maintenance.planned_date <= date_to,
+        models.Maintenance.status != "выполнено",
+    )
+    if vehicle_id is not None:
+        overdue_q = overdue_q.filter(models.Maintenance.vehicle_id == vehicle_id)
+    overdue = int(overdue_q.scalar() or 0)
+
+    # 2. Диаграмма по месяцам (линейная)
+    month_expr = func.date_trunc("month", models.Trip.trip_date)
+    q_month = (
+        db.query(
+            month_expr.label("month"),
+            func.coalesce(func.sum(models.Trip.mileage), 0).label("mileage"),
+            func.coalesce(func.sum(models.Trip.fuel_consumed), 0).label("fuel"),
+        )
+        .filter(models.Trip.trip_date >= date_from)
+        .filter(models.Trip.trip_date <= date_to)
+        .group_by(month_expr)
+        .order_by(month_expr)
+    )
+    if vehicle_id is not None:
+        q_month = q_month.filter(models.Trip.vehicle_id == vehicle_id)
+    by_month = [
+        {"month": r.month.date().isoformat(), "mileage": int(r.mileage or 0), "fuel": float(r.fuel or 0)}
+        for r in q_month.all() if r.month is not None
+    ]
+
+    # 3. Диаграмма по автомобилям (столбчатая)
+    label_expr = func.concat(models.Vehicle.plate_number, " ", models.Vehicle.brand)
+    q_vehicle = (
+        db.query(
+            label_expr.label("label"),
+            func.coalesce(func.sum(models.Trip.mileage), 0).label("mileage"),
+            func.coalesce(func.sum(models.Trip.fuel_consumed), 0).label("fuel"),
+        )
+        .join(models.Vehicle, models.Vehicle.id == models.Trip.vehicle_id)
+        .filter(models.Trip.trip_date >= date_from)
+        .filter(models.Trip.trip_date <= date_to)
+        .group_by(models.Vehicle.id, models.Vehicle.plate_number, models.Vehicle.brand)
+        .order_by(func.sum(models.Trip.mileage).desc())
+    )
+    if vehicle_id is not None:
+        q_vehicle = q_vehicle.filter(models.Trip.vehicle_id == vehicle_id)
+    by_vehicle = [
+        {"label": r.label, "mileage": int(r.mileage or 0), "fuel": float(r.fuel or 0)}
+        for r in q_vehicle.all()
+    ]
+
+    # 4. Топ-5 по расходу + Остальные (кольцевая)
+    top_consumers = [{"label": r["label"], "value": round(r["fuel"], 2)} for r in by_vehicle[:5]]
+    if len(by_vehicle) > 5:
+        rest = sum(r["fuel"] for r in by_vehicle[5:])
+        top_consumers.append({"label": "Остальные", "value": round(rest, 2)})
 
     return {
-        "total_mileage": round(float(total_mileage), 2),
-        "total_fuel": round(float(total_fuel), 2),
-        "total_vehicles": total_vehicles
+        "filters": {
+            "date_from": date_from.isoformat(),
+            "date_to": date_to.isoformat(),
+            "vehicle_id": vehicle_id,
+        },
+        "indicators": {
+            "total_mileage": total_mileage,
+            "total_fuel": total_fuel,
+            "avg_consumption_per_100km": avg_100,
+            "overdue_maintenance": overdue,
+        },
+        "charts": {
+            "mileage_by_month": by_month,
+            "by_vehicle": by_vehicle,
+            "top_consumers": top_consumers,
+        },
     }
+from documents import router as documents_router
+app.include_router(documents_router)
