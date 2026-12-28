@@ -76,6 +76,10 @@ YiSRI-P/
 │
 ├── .gitignore
 └── README.md
+
+---
+
+
 Требования для запуска
 Python 3.11 или выше
 
